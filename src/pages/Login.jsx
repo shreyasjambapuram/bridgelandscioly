@@ -7,14 +7,18 @@ export default function Login() {
   const [sNumber, setSNumber] = useState('');
   const [passcode, setPasscode] = useState('');
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
     setError('');
+    setLoading(true);
 
-    const result = login(sNumber, passcode, role);
+    const result = await login(sNumber, passcode, role);
+    
+    setLoading(false);
     
     if (result.success) {
       navigate('/');
@@ -120,8 +124,8 @@ export default function Login() {
             </div>
           )}
 
-          <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '0.75rem', fontSize: '1rem' }}>
-            Access Portal
+          <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '0.75rem', fontSize: '1rem' }} disabled={loading}>
+            {loading ? 'Verifying...' : 'Access Portal'}
           </button>
         </form>
       </div>

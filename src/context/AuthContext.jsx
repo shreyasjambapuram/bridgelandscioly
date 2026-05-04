@@ -1,4 +1,5 @@
 import { createContext, useContext, useState } from 'react';
+import csvText from '../assets/S numbers - Science Olympiad.csv?raw';
 
 const AuthContext = createContext();
 
@@ -11,12 +12,28 @@ export function AuthProvider({ children }) {
     return localStorage.getItem('scioly_member') === 'true' || localStorage.getItem('scioly_admin') === 'true';
   });
 
-  const login = (sNumber, passcode, role) => {
+  const login = async (sNumber, passcode, role) => {
     // Validate S-Number (exactly 6 digits, optional leading 'S' or 's')
     const isValidSNumber = /^[sS]?\d{6}$/.test(sNumber);
 
     if (!isValidSNumber) {
       return { success: false, error: 'Invalid S-Number format. Must be 6 digits.' };
+    }
+
+    try {
+      // Extract all 6 digit numbers from the imported CSV text, ignoring 's' prefixes to normalize
+      const approvedNumbers = new Set(
+        [...csvText.matchAll(/\b[sS]?(\d{6})\b/g)].map(match => match[1])
+      );
+      
+      const normalizedInput = sNumber.toLowerCase().replace('s', '');
+      
+      if (!approvedNumbers.has(normalizedInput)) {
+         return { success: false, error: 'Access Denied: S-Number not found in the approved list.' };
+      }
+    } catch (err) {
+      console.error(err);
+      return { success: false, error: 'Unable to verify S-Number at this time.' };
     }
 
     if (role === 'admin') {

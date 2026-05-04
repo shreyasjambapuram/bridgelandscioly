@@ -1,29 +1,25 @@
 import { useState, useEffect } from 'react';
-import { initializeData, addItem, updateItem, removeItem } from '../../utils/localStorage';
+import { useDatabase } from '../../hooks/useDatabase';
 import { SAMPLE_NOTES } from '../../data/sampleData';
 import { searchFilter } from '../../utils/helpers';
 import { useAuth } from '../../context/AuthContext';
 
 export default function NoteArchive() {
   const { isAdmin } = useAuth();
-  const [notes, setNotes] = useState([]);
+  const { data: notes, add, update, remove, loading } = useDatabase('notes', SAMPLE_NOTES);
   const [search, setSearch] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState({ title: '', event: '', season: '2025-2026', author: '', description: '', url: '' });
 
-  useEffect(() => { setNotes(initializeData('notes', SAMPLE_NOTES)); }, []);
-
   const filtered = searchFilter(notes, search, ['title', 'event', 'author']);
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
     if (editingId) {
-      const updated = updateItem('notes', editingId, form);
-      setNotes(prev => prev.map(n => n.id === editingId ? updated : n));
+      await update(editingId, form);
     } else {
-      const item = addItem('notes', form);
-      setNotes(prev => [...prev, item]);
+      await add(form);
     }
     setForm({ title: '', event: '', season: '2025-2026', author: '', description: '', url: '' });
     setEditingId(null);
@@ -38,11 +34,10 @@ export default function NoteArchive() {
     setShowForm(true);
   };
 
-  const handleDelete = (id, e) => {
+  const handleDelete = async (id, e) => {
     e.preventDefault();
     e.stopPropagation();
-    removeItem('notes', id);
-    setNotes(prev => prev.filter(n => n.id !== id));
+    await remove(id);
   };
 
   const handleAddClick = () => {

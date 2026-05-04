@@ -1,26 +1,22 @@
 import { useState, useEffect } from 'react';
-import { initializeData, addItem, updateItem, removeItem } from '../../utils/localStorage';
+import { useDatabase } from '../../hooks/useDatabase';
 import { SAMPLE_MEETING_LINKS } from '../../data/sampleData';
 import { formatDate } from '../../utils/helpers';
 import { useAuth } from '../../context/AuthContext';
 
 export default function Calendar() {
   const { isAdmin } = useAuth();
-  const [meetings, setMeetings] = useState([]);
+  const { data: meetings, add, update, remove, loading } = useDatabase('meeting_links', SAMPLE_MEETING_LINKS);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState({ date: '', title: '', slidesUrl: '', minutesUrl: '' });
 
-  useEffect(() => { setMeetings(initializeData('meeting_links', SAMPLE_MEETING_LINKS)); }, []);
-
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
     if (editingId) {
-      const updated = updateItem('meeting_links', editingId, form);
-      setMeetings(prev => prev.map(m => m.id === editingId ? updated : m));
+      await update(editingId, form);
     } else {
-      const item = addItem('meeting_links', form);
-      setMeetings(prev => [...prev, item]);
+      await add(form);
     }
     setForm({ date: '', title: '', slidesUrl: '', minutesUrl: '' });
     setEditingId(null);
@@ -33,9 +29,8 @@ export default function Calendar() {
     setShowForm(true);
   };
 
-  const handleDelete = (id) => {
-    removeItem('meeting_links', id);
-    setMeetings(prev => prev.filter(m => m.id !== id));
+  const handleDelete = async (id) => {
+    await remove(id);
   };
 
   const handleAddClick = () => {

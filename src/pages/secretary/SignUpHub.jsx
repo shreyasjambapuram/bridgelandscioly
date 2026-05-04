@@ -1,33 +1,29 @@
 import { useState, useEffect } from 'react';
-import { initializeData, addItem, updateItem, removeItem } from '../../utils/localStorage';
+import { useDatabase } from '../../hooks/useDatabase';
 import { SAMPLE_SIGNUP_LINKS } from '../../data/sampleData';
 import { formatDate, searchFilter, getStatusColor } from '../../utils/helpers';
 import { useAuth } from '../../context/AuthContext';
 
 export default function SignUpHub() {
   const { isAdmin } = useAuth();
-  const [links, setLinks] = useState([]);
+  const { data: links, add, update, remove, loading } = useDatabase('signup_links', SAMPLE_SIGNUP_LINKS);
   const [filter, setFilter] = useState('All');
   const [search, setSearch] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState({ title: '', category: 'Tournament', url: '', date: '', status: 'Open' });
 
-  useEffect(() => { setLinks(initializeData('signup_links', SAMPLE_SIGNUP_LINKS)); }, []);
-
   const filtered = searchFilter(
     filter === 'All' ? links : links.filter(l => l.category === filter),
     search, ['title']
   );
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
     if (editingId) {
-      const updated = updateItem('signup_links', editingId, form);
-      setLinks(prev => prev.map(l => l.id === editingId ? updated : l));
+      await update(editingId, form);
     } else {
-      const item = addItem('signup_links', form);
-      setLinks(prev => [...prev, item]);
+      await add(form);
     }
     setForm({ title: '', category: 'Tournament', url: '', date: '', status: 'Open' });
     setEditingId(null);
@@ -42,11 +38,10 @@ export default function SignUpHub() {
     setShowForm(true);
   };
 
-  const handleDelete = (id, e) => {
+  const handleDelete = async (id, e) => {
     e.preventDefault();
     e.stopPropagation();
-    removeItem('signup_links', id);
-    setLinks(prev => prev.filter(l => l.id !== id));
+    await remove(id);
   };
 
   const handleAddClick = () => {

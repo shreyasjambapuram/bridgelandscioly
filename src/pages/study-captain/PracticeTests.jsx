@@ -1,33 +1,29 @@
 import { useState, useEffect } from 'react';
-import { initializeData, addItem, updateItem, removeItem } from '../../utils/localStorage';
+import { useDatabase } from '../../hooks/useDatabase';
 import { SAMPLE_PRACTICE_TESTS } from '../../data/sampleData';
 import { searchFilter } from '../../utils/helpers';
 import { useAuth } from '../../context/AuthContext';
 
 export default function PracticeTests() {
   const { isAdmin } = useAuth();
-  const [tests, setTests] = useState([]);
+  const { data: tests, add, update, remove, loading } = useDatabase('practice_tests_3', SAMPLE_PRACTICE_TESTS);
   const [search, setSearch] = useState('');
   const [filterDiff, setFilterDiff] = useState('All');
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState({ title: '', difficulty: 'Regional', year: '2025', url: '' });
 
-  useEffect(() => { setTests(initializeData('practice_tests_3', SAMPLE_PRACTICE_TESTS)); }, []);
-
   const filtered = searchFilter(
     filterDiff === 'All' ? tests : tests.filter(t => t.difficulty === filterDiff),
     search, ['title', 'year']
   );
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
     if (editingId) {
-      const updated = updateItem('practice_tests_3', editingId, form);
-      setTests(prev => prev.map(t => t.id === editingId ? updated : t));
+      await update(editingId, form);
     } else {
-      const item = addItem('practice_tests_3', form);
-      setTests(prev => [...prev, item]);
+      await add(form);
     }
     setForm({ title: '', difficulty: 'Regional', year: '2025', url: '' });
     setEditingId(null);
@@ -40,9 +36,8 @@ export default function PracticeTests() {
     setShowForm(true);
   };
 
-  const handleDelete = (id) => {
-    removeItem('practice_tests_3', id);
-    setTests(prev => prev.filter(t => t.id !== id));
+  const handleDelete = async (id) => {
+    await remove(id);
   };
 
   const handleAddClick = () => {

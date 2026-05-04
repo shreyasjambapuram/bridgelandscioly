@@ -1,28 +1,24 @@
 import { useState, useEffect } from 'react';
-import { initializeData, addItem, updateItem, removeItem } from '../../utils/localStorage';
+import { useDatabase } from '../../hooks/useDatabase';
 import { SAMPLE_DEADLINES } from '../../data/sampleData';
 import { formatDate, daysUntil, getUrgencyLabel, getUrgencyClass } from '../../utils/helpers';
 import { useAuth } from '../../context/AuthContext';
 
 export default function DeadlineTracker() {
   const { isAdmin } = useAuth();
-  const [deadlines, setDeadlines] = useState([]);
+  const { data: deadlines, add, update, remove, loading } = useDatabase('deadlines', SAMPLE_DEADLINES);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState({ title: '', date: '', category: 'Tournament', notes: '' });
 
-  useEffect(() => { setDeadlines(initializeData('deadlines', SAMPLE_DEADLINES)); }, []);
-
   const sorted = [...deadlines].sort((a, b) => new Date(a.date) - new Date(b.date));
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
     if (editingId) {
-      const updated = updateItem('deadlines', editingId, form);
-      setDeadlines(prev => prev.map(d => d.id === editingId ? updated : d));
+      await update(editingId, form);
     } else {
-      const item = addItem('deadlines', form);
-      setDeadlines(prev => [...prev, item]);
+      await add(form);
     }
     setForm({ title: '', date: '', category: 'Tournament', notes: '' });
     setEditingId(null);
@@ -41,9 +37,8 @@ export default function DeadlineTracker() {
     setShowForm(true);
   };
 
-  const handleDelete = (id) => {
-    removeItem('deadlines', id);
-    setDeadlines(prev => prev.filter(d => d.id !== id));
+  const handleDelete = async (id) => {
+    await remove(id);
   };
 
   return (

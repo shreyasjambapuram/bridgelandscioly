@@ -12,21 +12,25 @@ export function AuthProvider({ children }) {
     return localStorage.getItem('scioly_member') === 'true' || localStorage.getItem('scioly_admin') === 'true';
   });
 
-  const login = async (sNumber, passcode, role) => {
-    // Validate S-Number (exactly 6 digits, optional leading 'S' or 's')
-    const isValidSNumber = /^[sS]?\d{6}$/.test(sNumber);
+  const [sNumber, setSNumber] = useState(() => {
+    return localStorage.getItem('scioly_snumber') || null;
+  });
+
+  const login = async (inputSNumber, passcode, role) => {
+    // Validate S-Number (6 or 7 digits, optional leading 'S' or 's')
+    const isValidSNumber = /^[sS]?\d{6,7}$/.test(inputSNumber);
 
     if (!isValidSNumber) {
-      return { success: false, error: 'Invalid S-Number format. Must be 6 digits.' };
+      return { success: false, error: 'Invalid S-Number format. Must be 6 or 7 digits.' };
     }
 
+    const normalizedInput = inputSNumber.toLowerCase().replace('s', '');
+
     try {
-      // Extract all 6 digit numbers from the imported CSV text, ignoring 's' prefixes to normalize
+      // Extract all 6 or 7 digit numbers from the imported CSV text, ignoring 's' prefixes to normalize
       const approvedNumbers = new Set(
-        [...csvText.matchAll(/\b[sS]?(\d{6})\b/g)].map(match => match[1])
+        [...csvText.matchAll(/\b[sS]?(\d{6,7})\b/g)].map(match => match[1])
       );
-      
-      const normalizedInput = sNumber.toLowerCase().replace('s', '');
       
       if (!approvedNumbers.has(normalizedInput)) {
          return { success: false, error: 'Access Denied: S-Number not found in the approved list.' };
@@ -40,14 +44,18 @@ export function AuthProvider({ children }) {
       if (passcode === 'password') {
         setIsAdmin(true);
         setIsMember(true);
+        setSNumber(normalizedInput);
         localStorage.setItem('scioly_admin', 'true');
         localStorage.setItem('scioly_member', 'true');
+        localStorage.setItem('scioly_snumber', normalizedInput);
         return { success: true };
       }
       return { success: false, error: 'Incorrect admin passcode.' };
     } else {
       setIsMember(true);
+      setSNumber(normalizedInput);
       localStorage.setItem('scioly_member', 'true');
+      localStorage.setItem('scioly_snumber', normalizedInput);
       return { success: true };
     }
   };
@@ -55,12 +63,14 @@ export function AuthProvider({ children }) {
   const logout = () => {
     setIsAdmin(false);
     setIsMember(false);
+    setSNumber(null);
     localStorage.removeItem('scioly_admin');
     localStorage.removeItem('scioly_member');
+    localStorage.removeItem('scioly_snumber');
   };
 
   return (
-    <AuthContext.Provider value={{ isMember, isAdmin, login, logout }}>
+    <AuthContext.Provider value={{ isMember, isAdmin, sNumber, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

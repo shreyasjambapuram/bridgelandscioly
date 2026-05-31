@@ -42,6 +42,43 @@ export const SAMPLE_MEETING_LINKS = [
   { id: 'm2', date: '2026-04-13', title: 'Weekly Team Meeting - Week 2', slidesUrl: '#', minutesUrl: '#' },
   { id: 'm3', date: '2026-04-20', title: 'Weekly Team Meeting - Week 3', slidesUrl: '#', minutesUrl: '#' },
   { id: 'm4', date: '2026-04-27', title: 'Weekly Team Meeting - Week 4', slidesUrl: '#', minutesUrl: '#' },
+
+  // ── BHSS Summer Schedule ──
+  { id: 'bhss-w1-mon', date: '2026-06-15', title: 'BHSS Week 1 — Monday (Start Week)', slidesUrl: '', minutesUrl: '' },
+  { id: 'bhss-w1-tue', date: '2026-06-16', title: 'BHSS Week 1 — Tuesday', slidesUrl: '', minutesUrl: '' },
+  { id: 'bhss-w1-wed', date: '2026-06-17', title: 'BHSS Week 1 — Wednesday', slidesUrl: '', minutesUrl: '' },
+  { id: 'bhss-w1-thu', date: '2026-06-18', title: 'BHSS Week 1 — Thursday', slidesUrl: '', minutesUrl: '' },
+
+  { id: 'bhss-w2-mon', date: '2026-06-22', title: 'BHSS Week 2 — Monday (Mini Mock)', slidesUrl: '', minutesUrl: '' },
+  { id: 'bhss-w2-tue', date: '2026-06-23', title: 'BHSS Week 2 — Tuesday', slidesUrl: '', minutesUrl: '' },
+  { id: 'bhss-w2-wed', date: '2026-06-24', title: 'BHSS Week 2 — Wednesday', slidesUrl: '', minutesUrl: '' },
+  { id: 'bhss-w2-thu', date: '2026-06-25', title: 'BHSS Week 2 — Thursday', slidesUrl: '', minutesUrl: '' },
+
+  { id: 'bhss-w3-mon', date: '2026-06-29', title: 'BHSS Week 3 — Monday', slidesUrl: '', minutesUrl: '' },
+  { id: 'bhss-w3-tue', date: '2026-06-30', title: 'BHSS Week 3 — Tuesday', slidesUrl: '', minutesUrl: '' },
+  { id: 'bhss-w3-wed', date: '2026-07-01', title: 'BHSS Week 3 — Wednesday', slidesUrl: '', minutesUrl: '' },
+  { id: 'bhss-w3-thu', date: '2026-07-02', title: 'BHSS Week 3 — Thursday', slidesUrl: '', minutesUrl: '' },
+
+  { id: 'bhss-w4-mon', date: '2026-07-06', title: 'BHSS Week 4 — Monday (Mini Mock)', slidesUrl: '', minutesUrl: '' },
+  { id: 'bhss-w4-tue', date: '2026-07-07', title: 'BHSS Week 4 — Tuesday', slidesUrl: '', minutesUrl: '' },
+  { id: 'bhss-w4-wed', date: '2026-07-08', title: 'BHSS Week 4 — Wednesday', slidesUrl: '', minutesUrl: '' },
+  { id: 'bhss-w4-thu', date: '2026-07-09', title: 'BHSS Week 4 — Thursday', slidesUrl: '', minutesUrl: '' },
+
+  { id: 'bhss-w5-mon', date: '2026-07-13', title: 'BHSS Week 5 — Monday', slidesUrl: '', minutesUrl: '' },
+  { id: 'bhss-w5-tue', date: '2026-07-14', title: 'BHSS Week 5 — Tuesday', slidesUrl: '', minutesUrl: '' },
+  { id: 'bhss-w5-wed', date: '2026-07-15', title: 'BHSS Week 5 — Wednesday', slidesUrl: '', minutesUrl: '' },
+  { id: 'bhss-w5-thu', date: '2026-07-16', title: 'BHSS Week 5 — Thursday', slidesUrl: '', minutesUrl: '' },
+
+  { id: 'bhss-w6-mon', date: '2026-07-27', title: 'BHSS Week 6 — Monday (FINAL)', slidesUrl: '', minutesUrl: '' },
+  { id: 'bhss-w6-tue', date: '2026-07-28', title: 'BHSS Week 6 — Tuesday (FINAL)', slidesUrl: '', minutesUrl: '' },
+  { id: 'bhss-w6-wed', date: '2026-07-29', title: 'BHSS Week 6 — Wednesday (FINAL)', slidesUrl: '', minutesUrl: '' },
+  { id: 'bhss-w6-thu', date: '2026-07-30', title: 'BHSS Week 6 — Thursday (FINAL)', slidesUrl: '', minutesUrl: '' },
+
+  // ── BHSSO Mock Schedule ──
+  { id: 'bhsso-mock-mon', date: '2026-06-22', title: 'BHSSO Mock — Monday', slidesUrl: '', minutesUrl: '' },
+  { id: 'bhsso-mock-tue', date: '2026-06-23', title: 'BHSSO Mock — Tuesday', slidesUrl: '', minutesUrl: '' },
+  { id: 'bhsso-mock-wed', date: '2026-06-24', title: 'BHSSO Mock — Wednesday', slidesUrl: '', minutesUrl: '' },
+  { id: 'bhsso-mock-thu', date: '2026-06-25', title: 'BHSSO Mock — Thursday', slidesUrl: '', minutesUrl: '' },
 ];
 
 export const SAMPLE_SIGNUP_LINKS = [

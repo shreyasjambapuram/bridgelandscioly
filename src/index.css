@@ -347,6 +347,137 @@ tr:last-child td { border-bottom: none; }
 .event-card-name { font-size: 1.2rem; margin-bottom: 0.5rem; }
 .event-card-desc { font-size: 0.9rem; font-weight: 500; color: var(--color-text-secondary); }
 
+/* ========== POINTS & TIER SYSTEM ========== */
+
+/* Tier Badge */
+.tier-badge {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.5rem 1.25rem;
+  border-radius: var(--radius);
+  font-size: 0.85rem; font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.tier-unranked { background: #E5E7EB; color: #6B7280; }
+.tier-bronze   { background: #fef3c7; color: #92400e; }
+.tier-silver   { background: #e2e8f0; color: #334155; }
+.tier-gold     { background: #fef08a; color: #854d0e; }
+.tier-diamond  { background: #dbeafe; color: #1e40af; }
+
+/* Points Hero Card */
+.points-hero {
+  display: flex; align-items: center; gap: 2.5rem;
+  background: var(--bg-secondary);
+  border-radius: var(--radius);
+  padding: 2.5rem;
+  margin-bottom: 2rem;
+}
+.points-hero-left { text-align: center; min-width: 160px; }
+.points-hero-value {
+  font-size: 3.5rem; font-weight: 800; line-height: 1;
+  color: var(--color-text); margin-bottom: 0.25rem;
+}
+.points-hero-label {
+  font-size: 0.8rem; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.08em; color: var(--color-text-muted); margin-top: 0.5rem;
+}
+.points-hero-right { flex: 1; min-width: 0; }
+.points-tier-name {
+  font-size: 1.5rem; font-weight: 800; margin-bottom: 0.25rem;
+}
+.points-next-tier {
+  font-size: 0.9rem; font-weight: 500; color: var(--color-text-secondary);
+  margin-bottom: 1rem;
+}
+
+/* Tier Progress Bar */
+.tier-progress { margin-bottom: 1.5rem; }
+.tier-progress-bar {
+  height: 14px; background: #E5E7EB; border-radius: 999px; overflow: hidden;
+  position: relative;
+}
+.tier-progress-fill {
+  height: 100%; border-radius: 999px;
+  transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tier-progress-fill.bronze  { background: linear-gradient(90deg, #d97706, #f59e0b); }
+.tier-progress-fill.silver  { background: linear-gradient(90deg, #64748b, #94a3b8); }
+.tier-progress-fill.gold    { background: linear-gradient(90deg, #ca8a04, #eab308); }
+.tier-progress-fill.diamond { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+.tier-progress-fill.unranked { background: #9CA3AF; }
+.tier-progress-labels {
+  display: flex; justify-content: space-between; margin-top: 0.35rem;
+  font-size: 0.75rem; font-weight: 600; color: var(--color-text-muted);
+}
+
+/* Points Activity Categories */
+.points-categories {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem;
+}
+.points-category-card {
+  background: var(--bg-secondary); border-radius: var(--radius); padding: 1.5rem;
+}
+.points-category-card h3 {
+  font-size: 1rem; font-weight: 700; margin-bottom: 1rem;
+  padding-bottom: 0.75rem; border-bottom: 2px solid var(--bg-primary);
+}
+.points-category-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0.5rem 0; font-size: 0.9rem;
+}
+.points-category-item span:last-child {
+  font-weight: 700; color: var(--color-accent);
+  background: #ffedd5; padding: 0.2rem 0.6rem; border-radius: var(--radius);
+  font-size: 0.8rem;
+}
+
+/* Leaderboard */
+.leaderboard-rank {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; border-radius: 50%;
+  font-weight: 800; font-size: 0.85rem;
+}
+.leaderboard-rank.top-1 { background: #fef08a; color: #854d0e; }
+.leaderboard-rank.top-2 { background: #e2e8f0; color: #334155; }
+.leaderboard-rank.top-3 { background: #fed7aa; color: #9a3412; }
+.leaderboard-rank.default { background: var(--bg-primary); color: var(--color-text-muted); }
+
+/* Transaction History */
+.transaction-positive { color: var(--color-success); font-weight: 700; }
+.transaction-negative { color: var(--color-danger); font-weight: 700; }
+
+/* Points Dashboard Card (for main Dashboard) */
+.points-dash-card {
+  background: var(--bg-secondary);
+  border-radius: var(--radius);
+  padding: 2rem;
+  display: flex; align-items: center; gap: 1.5rem;
+}
+.points-dash-tier-icon {
+  width: 56px; height: 56px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem; font-weight: 800; flex-shrink: 0;
+}
+.points-dash-info { flex: 1; }
+.points-dash-value { font-size: 1.5rem; font-weight: 800; }
+.points-dash-label { font-size: 0.8rem; color: var(--color-text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* Tab switcher for admin panel */
+.tab-switcher {
+  display: flex; gap: 0.25rem; background: #E5E7EB;
+  padding: 0.25rem; border-radius: var(--radius); margin-bottom: 2rem;
+}
+.tab-btn {
+  flex: 1; padding: 0.65rem 1rem;
+  background: transparent; border: none; border-radius: 6px;
+  font-family: var(--font-family); font-size: 0.9rem; font-weight: 600;
+  cursor: pointer; color: var(--color-text-secondary);
+  transition: all var(--transition-fast);
+}
+.tab-btn.active {
+  background: var(--bg-secondary); color: var(--color-text);
+}
+
 /* ========== RESPONSIVE ========== */
 @media (max-width: 768px) {
   .sidebar { transform: translateX(-100%); }
@@ -359,6 +490,9 @@ tr:last-child td { border-bottom: none; }
   .card-grid { grid-template-columns: 1fr; }
   .toolbar { flex-direction: column; align-items: stretch; }
   .toolbar .form-input, .toolbar .form-select { width: 100%; min-width: unset; }
+  .points-hero { flex-direction: column; text-align: center; gap: 1.5rem; }
+  .points-hero-left { min-width: unset; }
+  .points-categories { grid-template-columns: 1fr; }
 }
 @media (max-width: 480px) {
   .stats-grid { grid-template-columns: 1fr; }

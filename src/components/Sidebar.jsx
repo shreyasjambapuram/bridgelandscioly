@@ -6,6 +6,7 @@ const sections = [
     title: 'Overview',
     links: [
       { to: '/', icon: '', label: 'Dashboard' },
+      { to: '/points', icon: '', label: 'My Points' },
     ],
   },
   {
@@ -65,6 +66,28 @@ export default function Sidebar({ isOpen, onClose }) {
                 ))}
               </div>
             ))}
+
+            {isAdmin && (
+              <div className="nav-section" key="Admin">
+                <div className="nav-section-title">Admin</div>
+                <NavLink
+                  to="/admin/files"
+                  className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+                  onClick={onClose}
+                >
+                  <span className="nav-icon"></span>
+                  Officer Files
+                </NavLink>
+                <NavLink
+                  to="/admin/points"
+                  className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+                  onClick={onClose}
+                >
+                  <span className="nav-icon"></span>
+                  Manage Points
+                </NavLink>
+              </div>
+            )}
           </div>
           
           <div className="nav-section" style={{ marginTop: 'auto', paddingBottom: '1rem' }}>

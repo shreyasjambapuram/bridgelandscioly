@@ -8,12 +8,23 @@ import NoteArchive from './pages/study-captain/NoteArchive';
 import PracticeTests from './pages/study-captain/PracticeTests';
 import FreshmanGuide from './pages/mentorship/FreshmanGuide';
 import Login from './pages/Login';
+import OfficerFiles from './pages/admin/OfficerFiles';
+import PointsDisplay from './pages/PointsDisplay';
+import AdminPoints from './pages/admin/AdminPoints';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
 function ProtectedRoute({ children }) {
   const { isMember } = useAuth();
   if (!isMember) {
     return <Navigate to="/login" replace />;
+  }
+  return children;
+}
+
+function AdminRoute({ children }) {
+  const { isAdmin } = useAuth();
+  if (!isAdmin) {
+    return <Navigate to="/" replace />;
   }
   return children;
 }
@@ -39,6 +50,13 @@ export default function App() {
 
             {/* Mentorship Portal */}
             <Route path="guide" element={<FreshmanGuide />} />
+
+            {/* Points */}
+            <Route path="points" element={<PointsDisplay />} />
+
+            {/* Admin Portal */}
+            <Route path="admin/files" element={<AdminRoute><OfficerFiles /></AdminRoute>} />
+            <Route path="admin/points" element={<AdminRoute><AdminPoints /></AdminRoute>} />
             
             {/* Placeholders for upcoming portals */}
             <Route path="*" element={<div className="empty-state"><h2>Under Construction</h2><p>This portal section is being built right now!</p></div>} />

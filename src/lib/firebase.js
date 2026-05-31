@@ -1,5 +1,6 @@
 import { initializeApp } from "firebase/app";
 import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, setDoc } from "firebase/firestore";
+import { getStorage } from "firebase/storage";
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -14,11 +15,13 @@ const isConfigValid = firebaseConfig.apiKey && firebaseConfig.projectId;
 
 let app;
 let db = null;
+let storage = null;
 
 if (isConfigValid) {
   try {
     app = initializeApp(firebaseConfig);
     db = getFirestore(app);
+    storage = getStorage(app);
   } catch (error) {
     console.error("Firebase initialization error", error);
   }
@@ -26,4 +29,4 @@ if (isConfigValid) {
   console.warn("Firebase config missing or incomplete. Please check your .env file.");
 }
 
-export { db, isConfigValid };
+export { db, storage, isConfigValid };

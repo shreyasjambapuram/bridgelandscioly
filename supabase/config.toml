@@ -1,0 +1,2 @@
+# Links this repo to the hosted project so `supabase db push` / `db pull` work.
+project_id = "bnlsfuefvoxteeqjctvc"

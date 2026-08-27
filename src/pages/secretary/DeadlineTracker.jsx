@@ -1,12 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useDatabase } from '../../hooks/useDatabase';
-import { SAMPLE_DEADLINES } from '../../data/sampleData';
+import SyncStatus from '../../components/SyncStatus';
 import { formatDate, daysUntil, getUrgencyLabel, getUrgencyClass } from '../../utils/helpers';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 
 export default function DeadlineTracker() {
   const { isAdmin } = useAuth();
-  const { data: deadlines, add, update, remove, loading } = useDatabase('deadlines', SAMPLE_DEADLINES);
+  const { data: deadlines, add, update, remove, saveError } = useDatabase('deadlines');
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState({ title: '', date: '', category: 'Tournament', notes: '' });
@@ -15,19 +15,18 @@ export default function DeadlineTracker() {
 
   const handleSave = async (e) => {
     e.preventDefault();
-    const { id, ...formData } = form;
-    if (editingId) {
-      await update(editingId, formData);
-    } else {
-      await add(formData);
-    }
+    // `id` is stripped by the backend before the write, so pass the form as-is.
+    const formData = form;
+    const result = editingId ? await update(editingId, formData) : await add(formData);
+    // Nothing could be persisted anywhere — keep the dialog open so the entry isn't lost.
+    if (!result || !result.data) return;
     setForm({ title: '', date: '', category: 'Tournament', notes: '' });
     setEditingId(null);
     setShowForm(false);
   };
 
   const handleEdit = (deadline) => {
-    setForm(deadline);
+    setForm({ title: '', date: '', category: 'Tournament', notes: '', ...deadline });
     setEditingId(deadline.id);
     setShowForm(true);
   };
@@ -50,6 +49,12 @@ export default function DeadlineTracker() {
         <p>Never miss a critical administrative date. Color-coded by urgency.</p>
       </div>
 
+      <SyncStatus />
+      {saveError && (
+        <div role="alert" style={{ padding: '0.75rem 1rem', marginBottom: '1.25rem', borderRadius: 'var(--radius-md, 8px)', background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.45)', fontSize: '0.85rem' }}>
+          {saveError}
+        </div>
+      )}
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '1.5rem' }}>
         {isAdmin && <button className="btn btn-primary" onClick={handleAddClick}>+ Add Deadline</button>}
       </div>

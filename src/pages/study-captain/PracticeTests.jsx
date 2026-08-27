@@ -1,12 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useDatabase } from '../../hooks/useDatabase';
-import { SAMPLE_PRACTICE_TESTS } from '../../data/sampleData';
+import SyncStatus from '../../components/SyncStatus';
 import { searchFilter } from '../../utils/helpers';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 
 export default function PracticeTests() {
   const { isAdmin } = useAuth();
-  const { data: tests, add, update, remove, loading } = useDatabase('practice_tests_3', SAMPLE_PRACTICE_TESTS);
+  const { data: tests, add, update, remove, saveError } = useDatabase('practice_tests');
   const [search, setSearch] = useState('');
   const [filterDiff, setFilterDiff] = useState('All');
   const [showForm, setShowForm] = useState(false);
@@ -20,19 +20,18 @@ export default function PracticeTests() {
 
   const handleSave = async (e) => {
     e.preventDefault();
-    const { id, ...formData } = form;
-    if (editingId) {
-      await update(editingId, formData);
-    } else {
-      await add(formData);
-    }
+    // `id` is stripped by the backend before the write, so pass the form as-is.
+    const formData = form;
+    const result = editingId ? await update(editingId, formData) : await add(formData);
+    // Nothing could be persisted anywhere — keep the dialog open so the entry isn't lost.
+    if (!result || !result.data) return;
     setForm({ title: '', difficulty: 'Regional', year: '2025', url: '' });
     setEditingId(null);
     setShowForm(false);
   };
 
   const handleEdit = (test) => {
-    setForm(test);
+    setForm({ title: '', difficulty: 'Regional', year: '2025', url: '', ...test });
     setEditingId(test.id);
     setShowForm(true);
   };
@@ -55,6 +54,12 @@ export default function PracticeTests() {
         <p>A repository of past competitions and their test packets.</p>
       </div>
 
+      <SyncStatus />
+      {saveError && (
+        <div role="alert" style={{ padding: '0.75rem 1rem', marginBottom: '1.25rem', borderRadius: 'var(--radius-md, 8px)', background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.45)', fontSize: '0.85rem' }}>
+          {saveError}
+        </div>
+      )}
       <div className="toolbar">
         <input className="form-input" placeholder="Search competitions..." value={search} onChange={e => setSearch(e.target.value)} />
         <select className="form-select" value={filterDiff} onChange={e => setFilterDiff(e.target.value)}>

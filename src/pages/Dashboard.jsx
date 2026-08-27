@@ -1,34 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { db, isConfigValid } from '../lib/firebase';
-import { doc, getDoc } from 'firebase/firestore';
+import { useAuth } from '../context/useAuth';
+import { readMember } from '../lib/backend';
+import { getTier, TIER_ICONS, TIER_BG, TIER_FG, totalFromHistory } from '../lib/points';
 
-// Inline tier logic (kept minimal to avoid circular import)
-const TIERS = [
-  { name: 'Unranked', min: 0, cls: 'unranked', icon: '—' },
-  { name: 'Bronze I', min: 20, cls: 'bronze', icon: '🥉' },
-  { name: 'Bronze II', min: 40, cls: 'bronze', icon: '🥉' },
-  { name: 'Bronze III', min: 60, cls: 'bronze', icon: '🥉' },
-  { name: 'Silver I', min: 90, cls: 'silver', icon: '🥈' },
-  { name: 'Silver II', min: 120, cls: 'silver', icon: '🥈' },
-  { name: 'Silver III', min: 150, cls: 'silver', icon: '🥈' },
-  { name: 'Gold I', min: 175, cls: 'gold', icon: '🥇' },
-  { name: 'Gold II', min: 200, cls: 'gold', icon: '🥇' },
-  { name: 'Gold III', min: 225, cls: 'gold', icon: '🥇' },
-  { name: 'Diamond I', min: 275, cls: 'diamond', icon: '💎' },
-  { name: 'Diamond II', min: 350, cls: 'diamond', icon: '💎' },
-  { name: 'Diamond III', min: 500, cls: 'diamond', icon: '💎' },
-];
-
-function getTier(pts) {
-  let t = TIERS[0];
-  for (const tier of TIERS) if (pts >= tier.min) t = tier;
-  return t;
-}
-
-const TIER_BG = { unranked: '#E5E7EB', bronze: '#fef3c7', silver: '#e2e8f0', gold: '#fef08a', diamond: '#dbeafe' };
-const TIER_FG = { unranked: '#6B7280', bronze: '#92400e', silver: '#334155', gold: '#854d0e', diamond: '#1e40af' };
 
 export default function Dashboard() {
   const { sNumber } = useAuth();
@@ -36,19 +11,13 @@ export default function Dashboard() {
 
   useEffect(() => {
     if (!sNumber) return;
+    let cancelled = false;
     (async () => {
-      try {
-        if (isConfigValid && db) {
-          const snap = await getDoc(doc(db, 'member_points', sNumber));
-          setPoints(snap.exists() ? snap.data().totalPoints || 0 : 0);
-        } else {
-          const stored = localStorage.getItem(`scioly_points_${sNumber}`);
-          setPoints(stored ? JSON.parse(stored).totalPoints || 0 : 0);
-        }
-      } catch {
-        setPoints(0);
-      }
+      const result = await readMember(sNumber);
+      if (cancelled) return;
+      setPoints(totalFromHistory(result.data?.history));
     })();
+    return () => { cancelled = true; };
   }, [sNumber]);
 
   const tier = points !== null ? getTier(points) : null;
@@ -67,8 +36,8 @@ export default function Dashboard() {
                onMouseEnter={e => e.currentTarget.style.transform = 'scale(1.02)'}
                onMouseLeave={e => e.currentTarget.style.transform = 'scale(1)'}
           >
-            <div className="points-dash-tier-icon" style={{ background: TIER_BG[tier.cls], color: TIER_FG[tier.cls] }}>
-              {tier.icon}
+            <div className="points-dash-tier-icon" style={{ background: TIER_BG[tier.className], color: TIER_FG[tier.className] }}>
+              {TIER_ICONS[tier.className]}
             </div>
             <div className="points-dash-info">
               <div className="points-dash-label">Your Tier</div>

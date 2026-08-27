@@ -1,31 +1,32 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useDatabase } from '../../hooks/useDatabase';
-import { SAMPLE_MEETING_LINKS } from '../../data/sampleData';
+import SyncStatus from '../../components/SyncStatus';
 import { formatDate } from '../../utils/helpers';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 
 export default function Calendar() {
   const { isAdmin } = useAuth();
-  const { data: meetings, add, update, remove, loading } = useDatabase('meeting_links', SAMPLE_MEETING_LINKS);
+  const { data: meetings, add, update, remove, saveError } = useDatabase('meeting_links');
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState({ date: '', title: '', slidesUrl: '', minutesUrl: '' });
 
   const handleSave = async (e) => {
     e.preventDefault();
-    const { id, ...formData } = form;
-    if (editingId) {
-      await update(editingId, formData);
-    } else {
-      await add(formData);
-    }
+    // `id` is stripped by the backend before the write, so pass the form as-is.
+    const formData = form;
+    const result = editingId ? await update(editingId, formData) : await add(formData);
+    // Nothing could be persisted anywhere — keep the dialog open so the entry isn't lost.
+    if (!result || !result.data) return;
     setForm({ date: '', title: '', slidesUrl: '', minutesUrl: '' });
     setEditingId(null);
     setShowForm(false);
   };
 
   const handleEdit = (meeting) => {
-    setForm(meeting);
+    // Spread over the blank template so a record missing a field
+    // (older rows) can't turn a controlled input into an uncontrolled one.
+    setForm({ date: '', title: '', slidesUrl: '', minutesUrl: '', ...meeting });
     setEditingId(meeting.id);
     setShowForm(true);
   };
@@ -48,6 +49,12 @@ export default function Calendar() {
         <p>Central view of all meetings, tournaments, and social events.</p>
       </div>
 
+      <SyncStatus />
+      {saveError && (
+        <div role="alert" style={{ padding: '0.75rem 1rem', marginBottom: '1.25rem', borderRadius: 'var(--radius-md, 8px)', background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.45)', fontSize: '0.85rem' }}>
+          {saveError}
+        </div>
+      )}
       <div className="glass-card" style={{ marginBottom: '2rem', padding: 0, overflow: 'hidden', borderRadius: 'var(--radius-lg)' }}>
         <iframe
           src="https://calendar.google.com/calendar/embed?src=21bf5582734dd1d8d14ff704c3a0ab483f28930dd5186eb6ee9accfc3d65b57c%40group.calendar.google.com&ctz=America%2FChicago&bgcolor=%230a0e1a&color=%2300b4d8"

@@ -1,36 +1,37 @@
-import { useState, useEffect } from 'react';
-import { initializeData, addItem, getData } from '../../utils/localStorage';
-import { SAMPLE_MEMBERS, SAMPLE_STUDY_HOURS, ELIGIBILITY_THRESHOLD } from '../../data/sampleData';
+import { useState } from 'react';
+import { useDatabase } from '../../hooks/useDatabase';
+import SyncStatus from '../../components/SyncStatus';
+import { ELIGIBILITY_THRESHOLD } from '../../data/sampleData';
 import { EVENTS } from '../../data/events';
 import { formatDate, searchFilter, getTodayStr } from '../../utils/helpers';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 
 export default function StudyHourLog() {
   const { isAdmin } = useAuth();
-  const [members, setMembers] = useState([]);
-  const [hours, setHours] = useState([]);
+  // Roster and logged hours both come from Supabase, so they are shared across
+  // devices instead of living in one browser's localStorage.
+  const { data: members } = useDatabase('members');
+  const { data: hours, add, saveError } = useDatabase('study_hours');
   const [search, setSearch] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ memberName: '', date: getTodayStr(), duration: '', event: '', notes: '' });
 
-  useEffect(() => {
-    setMembers(initializeData('members', SAMPLE_MEMBERS));
-    setHours(initializeData('study_hours', SAMPLE_STUDY_HOURS));
-  }, []);
-
   const memberHours = members.map(m => {
     const mHours = hours.filter(h => h.memberName === m.name);
-    const total = m.hours + mHours.reduce((s, h) => s + Number(h.duration), 0);
-    const lastSession = mHours.length ? mHours.sort((a, b) => b.date.localeCompare(a.date))[0].date : null;
+    const total = (Number(m.hours) || 0) + mHours.reduce((s, h) => s + (Number(h.duration) || 0), 0);
+    // Copy before sorting: Array.sort mutates, and `mHours` aliases hook state.
+    const lastSession = mHours.length
+      ? [...mHours].sort((a, b) => String(b.date).localeCompare(String(a.date)))[0].date
+      : null;
     return { ...m, totalHours: total, lastSession, eligible: total >= ELIGIBILITY_THRESHOLD };
   });
 
   const filtered = searchFilter(memberHours, search, ['name']);
 
-  const handleAdd = (e) => {
+  const handleAdd = async (e) => {
     e.preventDefault();
-    const item = addItem('study_hours', { ...form, memberId: Date.now().toString() });
-    setHours(prev => [...prev, item]);
+    const result = await add({ ...form, duration: Number(form.duration) || 0 });
+    if (!result || !result.data) return;
     setForm({ memberName: '', date: getTodayStr(), duration: '', event: '', notes: '' });
     setShowForm(false);
   };
@@ -41,6 +42,13 @@ export default function StudyHourLog() {
         <h1>Study Hour Log</h1>
         <p>Track study hours for tournament eligibility. Minimum {ELIGIBILITY_THRESHOLD} hours required.</p>
       </div>
+
+      <SyncStatus />
+      {saveError && (
+        <div role="alert" style={{ padding: '0.75rem 1rem', marginBottom: '1.25rem', borderRadius: 'var(--radius-md, 8px)', background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.45)', fontSize: '0.85rem' }}>
+          {saveError}
+        </div>
+      )}
 
       <div className="toolbar">
         <input className="form-input" placeholder="Search members..." value={search} onChange={e => setSearch(e.target.value)} />

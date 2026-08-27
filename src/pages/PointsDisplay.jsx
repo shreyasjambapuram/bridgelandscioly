@@ -1,64 +1,16 @@
 import { useState, useEffect } from 'react';
-import { useAuth } from '../context/AuthContext';
-import { db, isConfigValid } from '../lib/firebase';
-import { collection, getDocs, doc, setDoc, getDoc } from 'firebase/firestore';
+import { useAuth } from '../context/useAuth';
+import { readMember } from '../lib/backend';
+import SyncStatus from '../components/SyncStatus';
+import {
+  TIERS,
+  TIER_ICONS,
+  getTier,
+  getNextTier,
+  POINT_CATEGORIES,
+  totalFromHistory,
+} from '../lib/points';
 
-// ── Tier Definitions ──
-const TIERS = [
-  { name: 'Unranked', min: 0, className: 'unranked' },
-  { name: 'Bronze I', min: 20, className: 'bronze' },
-  { name: 'Bronze II', min: 40, className: 'bronze' },
-  { name: 'Bronze III', min: 60, className: 'bronze' },
-  { name: 'Silver I', min: 90, className: 'silver' },
-  { name: 'Silver II', min: 120, className: 'silver' },
-  { name: 'Silver III', min: 150, className: 'silver' },
-  { name: 'Gold I', min: 175, className: 'gold' },
-  { name: 'Gold II', min: 200, className: 'gold' },
-  { name: 'Gold III', min: 225, className: 'gold' },
-  { name: 'Diamond I', min: 275, className: 'diamond' },
-  { name: 'Diamond II', min: 350, className: 'diamond' },
-  { name: 'Diamond III', min: 500, className: 'diamond' },
-];
-
-const TIER_ICONS = { unranked: '—', bronze: '🥉', silver: '🥈', gold: '🥇', diamond: '💎' };
-
-function getTier(points) {
-  let tier = TIERS[0];
-  for (const t of TIERS) {
-    if (points >= t.min) tier = t;
-  }
-  return tier;
-}
-
-function getNextTier(points) {
-  for (const t of TIERS) {
-    if (points < t.min) return t;
-  }
-  return null; // max tier
-}
-
-// ── Point Categories ──
-const POINT_CATEGORIES = [
-  { group: 'Study & Teaching', items: [
-    { label: '1 Hour of Study', points: 2 },
-    { label: '1 Hour Teaching', points: 4 },
-    { label: 'Scioly Questions (per 100)', points: 1 },
-  ]},
-  { group: 'In-Person Competition', items: [
-    { label: 'In-Person — Top 10', points: 7 },
-    { label: 'In-Person — Top 5', points: 15 },
-    { label: 'In-Person — Top 3', points: 20 },
-    { label: 'In-Person — Top 1', points: 30 },
-  ]},
-  { group: 'Satellite / Practice Test', items: [
-    { label: 'Satellite — Top 10', points: 3 },
-    { label: 'Satellite — Top 5', points: 6 },
-    { label: 'Satellite — Top 3', points: 9 },
-    { label: 'Satellite — Top 1', points: 15 },
-  ]},
-];
-
-const ALL_ACTIVITIES = POINT_CATEGORIES.flatMap(c => c.items);
 
 export default function PointsDisplay() {
   const { sNumber } = useAuth();
@@ -66,35 +18,15 @@ export default function PointsDisplay() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!sNumber) { setLoading(false); return; }
-    fetchMemberPoints();
+    let cancelled = false;
+    (async () => {
+      const result = sNumber ? await readMember(sNumber) : { data: null };
+      if (cancelled) return;
+      setMemberData(result.data || { totalPoints: 0, history: [] });
+      setLoading(false);
+    })();
+    return () => { cancelled = true; };
   }, [sNumber]);
-
-  const fetchMemberPoints = async () => {
-    try {
-      if (isConfigValid && db) {
-        const docRef = doc(db, 'member_points', sNumber);
-        const docSnap = await getDoc(docRef);
-        if (docSnap.exists()) {
-          setMemberData(docSnap.data());
-        } else {
-          setMemberData({ totalPoints: 0, history: [] });
-        }
-      } else {
-        // localStorage fallback
-        const stored = localStorage.getItem(`scioly_points_${sNumber}`);
-        if (stored) {
-          setMemberData(JSON.parse(stored));
-        } else {
-          setMemberData({ totalPoints: 0, history: [] });
-        }
-      }
-    } catch (err) {
-      console.error('Error fetching points:', err);
-      setMemberData({ totalPoints: 0, history: [] });
-    }
-    setLoading(false);
-  };
 
   if (loading) {
     return (
@@ -107,8 +39,8 @@ export default function PointsDisplay() {
     );
   }
 
-  const totalPoints = memberData?.totalPoints || 0;
-  const history = memberData?.history || [];
+  const history = Array.isArray(memberData?.history) ? memberData.history : [];
+  const totalPoints = totalFromHistory(history);
   const currentTier = getTier(totalPoints);
   const nextTier = getNextTier(totalPoints);
 
@@ -125,6 +57,8 @@ export default function PointsDisplay() {
         <h1>My Points</h1>
         <p>Track your Science Olympiad rewards and tier progress.</p>
       </div>
+
+      <SyncStatus />
 
       {/* ── Hero Card ── */}
       <div className="points-hero">
@@ -194,7 +128,7 @@ export default function PointsDisplay() {
               </thead>
               <tbody>
                 {[...history].reverse().map((entry, i) => (
-                  <tr key={i}>
+                  <tr key={entry.id ?? i}>
                     <td>{entry.date}</td>
                     <td>{entry.reason}</td>
                     <td className={entry.points >= 0 ? 'transaction-positive' : 'transaction-negative'}>
@@ -229,5 +163,3 @@ export default function PointsDisplay() {
   );
 }
 
-// Export shared constants for use in AdminPoints
-export { TIERS, TIER_ICONS, getTier, getNextTier, POINT_CATEGORIES, ALL_ACTIVITIES };

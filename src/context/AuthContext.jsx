@@ -1,7 +1,7 @@
-import { createContext, useContext, useState } from 'react';
+import { useState } from 'react';
+import { AuthContext } from './useAuth';
+import { normalizeSNumber } from '../utils/helpers';
 import csvText from '../assets/S numbers - Science Olympiad.csv?raw';
-
-const AuthContext = createContext();
 
 export function AuthProvider({ children }) {
   const [isAdmin, setIsAdmin] = useState(() => {
@@ -18,13 +18,14 @@ export function AuthProvider({ children }) {
 
   const login = async (inputSNumber, passcode, role) => {
     // Validate S-Number (6 or 7 digits, optional leading 'S' or 's')
-    const isValidSNumber = /^[sS]?\d{6,7}$/.test(inputSNumber);
-
-    if (!isValidSNumber) {
+    const trimmed = String(inputSNumber ?? '').trim();
+    if (!/^[sS]?\d{6,7}$/.test(trimmed)) {
       return { success: false, error: 'Invalid S-Number format. Must be 6 or 7 digits.' };
     }
 
-    const normalizedInput = inputSNumber.toLowerCase().replace('s', '');
+    // Strip only a leading "S". `.replace('s', '')` removed the first "s"
+    // found anywhere in the string, which mangled ids it should not touch.
+    const normalizedInput = normalizeSNumber(trimmed);
 
     try {
       // Extract all 6 or 7 digit numbers from the imported CSV text, ignoring 's' prefixes to normalize
@@ -74,8 +75,4 @@ export function AuthProvider({ children }) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  return useContext(AuthContext);
 }

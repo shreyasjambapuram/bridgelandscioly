@@ -1,12 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useDatabase } from '../../hooks/useDatabase';
-import { SAMPLE_SIGNUP_LINKS } from '../../data/sampleData';
+import SyncStatus from '../../components/SyncStatus';
 import { formatDate, searchFilter, getStatusColor } from '../../utils/helpers';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 
 export default function SignUpHub() {
   const { isAdmin } = useAuth();
-  const { data: links, add, update, remove, loading } = useDatabase('signup_links', SAMPLE_SIGNUP_LINKS);
+  const { data: links, add, update, remove, saveError } = useDatabase('signup_links');
   const [filter, setFilter] = useState('All');
   const [search, setSearch] = useState('');
   const [showForm, setShowForm] = useState(false);
@@ -20,13 +20,11 @@ export default function SignUpHub() {
 
   const handleSave = async (e) => {
     e.preventDefault();
-    // Strip id from form data so it doesn't get sent as a field to Firestore
-    const { id, ...formData } = form;
-    if (editingId) {
-      await update(editingId, formData);
-    } else {
-      await add(formData);
-    }
+    // `id` is stripped by the backend before the write, so pass the form as-is.
+    const formData = form;
+    const result = editingId ? await update(editingId, formData) : await add(formData);
+    // Nothing could be persisted anywhere — keep the dialog open so the entry isn't lost.
+    if (!result || !result.data) return;
     setForm({ title: '', category: 'Tournament', url: '', date: '', status: 'Open' });
     setEditingId(null);
     setShowForm(false);
@@ -35,7 +33,7 @@ export default function SignUpHub() {
   const handleEdit = (link, e) => {
     e.preventDefault();
     e.stopPropagation();
-    setForm(link);
+    setForm({ title: '', category: 'Tournament', url: '', date: '', status: 'Open', ...link });
     setEditingId(link.id);
     setShowForm(true);
   };
@@ -60,6 +58,12 @@ export default function SignUpHub() {
         <p>All active sign-up links in one place — tournaments, socials, and study hours.</p>
       </div>
 
+      <SyncStatus />
+      {saveError && (
+        <div role="alert" style={{ padding: '0.75rem 1rem', marginBottom: '1.25rem', borderRadius: 'var(--radius-md, 8px)', background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.45)', fontSize: '0.85rem' }}>
+          {saveError}
+        </div>
+      )}
       <div className="toolbar">
         <input className="form-input" placeholder="Search links..." value={search} onChange={e => setSearch(e.target.value)} />
         <select className="form-select" value={filter} onChange={e => setFilter(e.target.value)}>

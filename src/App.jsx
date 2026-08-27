@@ -11,7 +11,8 @@ import Login from './pages/Login';
 import OfficerFiles from './pages/admin/OfficerFiles';
 import PointsDisplay from './pages/PointsDisplay';
 import AdminPoints from './pages/admin/AdminPoints';
-import { AuthProvider, useAuth } from './context/AuthContext';
+import { AuthProvider } from './context/AuthContext';
+import { useAuth } from './context/useAuth';
 
 function ProtectedRoute({ children }) {
   const { isMember } = useAuth();

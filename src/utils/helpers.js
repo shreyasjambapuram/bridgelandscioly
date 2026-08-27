@@ -68,3 +68,16 @@ export function getCategoryColor(category) {
 export function getTodayStr() {
   return new Date().toISOString().split('T')[0];
 }
+
+/**
+ * Canonical form of a student ID: strips a single leading "S"/"s" and any
+ * surrounding whitespace. `String.replace('s', '')` was previously used, which
+ * removes the first "s" found anywhere in the string rather than a prefix.
+ */
+export function normalizeSNumber(value) {
+  return String(value ?? '').trim().replace(/^[sS]/, '');
+}
+
+export function isValidSNumber(value) {
+  return /^\d{6,7}$/.test(normalizeSNumber(value));
+}

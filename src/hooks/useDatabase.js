@@ -71,18 +71,19 @@ export function useDatabase(collectionName, sampleData = []) {
   };
 
   const update = async (id, updates) => {
+    // Strip 'id' from updates to prevent writing it as a Firestore data field
+    const { id: _stripId, ...cleanUpdates } = updates;
     if (isConfigValid && db) {
       try {
         const docRef = doc(db, collectionName, id);
-        await updateDoc(docRef, updates);
-        const updatedItem = { id, ...updates }; // Assuming updates contains all necessary fields here, or we fetch
-        setLocalData(prev => prev.map(item => item.id === id ? { ...item, ...updates } : item));
-        return updatedItem;
+        await updateDoc(docRef, cleanUpdates);
+        setLocalData(prev => prev.map(item => item.id === id ? { ...item, ...cleanUpdates } : item));
+        return { id, ...cleanUpdates };
       } catch (error) {
         console.error("Error updating document: ", error);
       }
     } else {
-      const updatedItem = updateItem(collectionName, id, updates);
+      const updatedItem = updateItem(collectionName, id, cleanUpdates);
       setLocalData(prev => prev.map(item => item.id === id ? updatedItem : item));
       return updatedItem;
     }

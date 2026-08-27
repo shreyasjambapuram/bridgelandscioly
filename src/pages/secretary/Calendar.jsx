@@ -13,10 +13,11 @@ export default function Calendar() {
 
   const handleSave = async (e) => {
     e.preventDefault();
+    const { id, ...formData } = form;
     if (editingId) {
-      await update(editingId, form);
+      await update(editingId, formData);
     } else {
-      await add(form);
+      await add(formData);
     }
     setForm({ date: '', title: '', slidesUrl: '', minutesUrl: '' });
     setEditingId(null);
@@ -30,6 +31,7 @@ export default function Calendar() {
   };
 
   const handleDelete = async (id) => {
+    if (!window.confirm('Are you sure you want to delete this meeting link?')) return;
     await remove(id);
   };
 
@@ -48,7 +50,7 @@ export default function Calendar() {
 
       <div className="glass-card" style={{ marginBottom: '2rem', padding: 0, overflow: 'hidden', borderRadius: 'var(--radius-lg)' }}>
         <iframe
-          src="https://calendar.google.com/calendar/embed?src=92aef9df287defac66cbf6ad9e8ace94af5bf0967e0ff0e98873e4c16cddde75%40group.calendar.google.com&ctz=America%2FChicago&bgcolor=%230a0e1a&color=%2300b4d8"
+          src="https://calendar.google.com/calendar/embed?src=21bf5582734dd1d8d14ff704c3a0ab483f28930dd5186eb6ee9accfc3d65b57c%40group.calendar.google.com&ctz=America%2FChicago&bgcolor=%230a0e1a&color=%2300b4d8"
           style={{ width: '100%', height: '500px', border: 'none' }}
           title="Team Calendar"
         />

@@ -20,10 +20,11 @@ export default function PracticeTests() {
 
   const handleSave = async (e) => {
     e.preventDefault();
+    const { id, ...formData } = form;
     if (editingId) {
-      await update(editingId, form);
+      await update(editingId, formData);
     } else {
-      await add(form);
+      await add(formData);
     }
     setForm({ title: '', difficulty: 'Regional', year: '2025', url: '' });
     setEditingId(null);
@@ -37,6 +38,7 @@ export default function PracticeTests() {
   };
 
   const handleDelete = async (id) => {
+    if (!window.confirm('Are you sure you want to delete this competition?')) return;
     await remove(id);
   };
 

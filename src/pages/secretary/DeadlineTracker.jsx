@@ -15,10 +15,11 @@ export default function DeadlineTracker() {
 
   const handleSave = async (e) => {
     e.preventDefault();
+    const { id, ...formData } = form;
     if (editingId) {
-      await update(editingId, form);
+      await update(editingId, formData);
     } else {
-      await add(form);
+      await add(formData);
     }
     setForm({ title: '', date: '', category: 'Tournament', notes: '' });
     setEditingId(null);
@@ -38,6 +39,7 @@ export default function DeadlineTracker() {
   };
 
   const handleDelete = async (id) => {
+    if (!window.confirm('Are you sure you want to delete this deadline?')) return;
     await remove(id);
   };
 

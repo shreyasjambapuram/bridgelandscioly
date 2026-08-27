@@ -16,10 +16,12 @@ export default function NoteArchive() {
 
   const handleSave = async (e) => {
     e.preventDefault();
+    // Strip id from form data so it doesn't get sent as a field to Firestore
+    const { id, ...formData } = form;
     if (editingId) {
-      await update(editingId, form);
+      await update(editingId, formData);
     } else {
-      await add(form);
+      await add(formData);
     }
     setForm({ title: '', event: '', season: '2025-2026', author: '', description: '', url: '' });
     setEditingId(null);
@@ -27,7 +29,6 @@ export default function NoteArchive() {
   };
 
   const handleEdit = (note, e) => {
-    e.preventDefault();
     e.stopPropagation();
     setForm(note);
     setEditingId(note.id);
@@ -35,8 +36,8 @@ export default function NoteArchive() {
   };
 
   const handleDelete = async (id, e) => {
-    e.preventDefault();
     e.stopPropagation();
+    if (!window.confirm('Are you sure you want to delete this note?')) return;
     await remove(id);
   };
 
@@ -63,24 +64,24 @@ export default function NoteArchive() {
       ) : (
         <div className="card-grid">
           {filtered.map((note, i) => (
-            <a key={note.id} href={note.url} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>
-              <div className="glass-card clickable" style={{ animationDelay: `${i * 0.05}s` }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.5rem' }}>
-                  <span className="badge badge-accent">{note.event}</span>
-                  <span className="badge badge-purple">{note.season}</span>
-                </div>
-                <h3 style={{ marginBottom: '0.35rem', color: 'var(--color-text)' }}>{note.title}</h3>
-                <div style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)', marginBottom: '0.75rem' }}>{note.description}</div>
-                <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>By {note.author}</div>
-                
-                {isAdmin && (
-                  <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1rem' }}>
-                    <button className="btn btn-sm" onClick={(e) => handleEdit(note, e)}>Edit</button>
-                    <button className="btn btn-sm btn-danger" onClick={(e) => handleDelete(note.id, e)}>Delete</button>
-                  </div>
-                )}
+            <div key={note.id} className="glass-card clickable" style={{ animationDelay: `${i * 0.05}s`, cursor: 'pointer' }}
+              onClick={() => window.open(note.url, '_blank', 'noopener,noreferrer')}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.5rem' }}>
+                <span className="badge badge-accent">{note.event}</span>
+                <span className="badge badge-purple">{note.season}</span>
               </div>
-            </a>
+              <h3 style={{ marginBottom: '0.35rem', color: 'var(--color-text)' }}>{note.title}</h3>
+              <div style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)', marginBottom: '0.75rem' }}>{note.description}</div>
+              <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>By {note.author}</div>
+              
+              {isAdmin && (
+                <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1rem' }}>
+                  <button type="button" className="btn btn-sm" onClick={(e) => handleEdit(note, e)}>Edit</button>
+                  <button type="button" className="btn btn-sm btn-danger" onClick={(e) => handleDelete(note.id, e)}>Delete</button>
+                </div>
+              )}
+            </div>
           ))}
         </div>
       )}

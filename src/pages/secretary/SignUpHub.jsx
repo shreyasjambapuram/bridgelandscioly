@@ -20,10 +20,12 @@ export default function SignUpHub() {
 
   const handleSave = async (e) => {
     e.preventDefault();
+    // Strip id from form data so it doesn't get sent as a field to Firestore
+    const { id, ...formData } = form;
     if (editingId) {
-      await update(editingId, form);
+      await update(editingId, formData);
     } else {
-      await add(form);
+      await add(formData);
     }
     setForm({ title: '', category: 'Tournament', url: '', date: '', status: 'Open' });
     setEditingId(null);
@@ -41,6 +43,7 @@ export default function SignUpHub() {
   const handleDelete = async (id, e) => {
     e.preventDefault();
     e.stopPropagation();
+    if (!window.confirm('Are you sure you want to delete this sign-up link?')) return;
     await remove(id);
   };
 
@@ -70,22 +73,22 @@ export default function SignUpHub() {
       ) : (
         <div className="card-grid">
           {filtered.map((link, i) => (
-            <a key={link.id} href={link.url} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>
-              <div className="glass-card clickable" style={{ animationDelay: `${i * 0.05}s` }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.5rem' }}>
-                  <span className={`badge ${link.category === 'Tournament' ? 'badge-accent' : link.category === 'Social' ? 'badge-purple' : 'badge-success'}`}>{link.category}</span>
-                  <span className="badge" style={{ background: `${getStatusColor(link.status)}20`, color: getStatusColor(link.status) }}>{link.status}</span>
-                </div>
-                <h3 style={{ marginBottom: '0.35rem', color: 'var(--color-text)' }}>{link.title}</h3>
-                <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>{formatDate(link.date)}</div>
-                {isAdmin && (
-                  <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1rem' }}>
-                    <button className="btn btn-sm" onClick={(e) => handleEdit(link, e)}>Edit</button>
-                    <button className="btn btn-sm btn-danger" onClick={(e) => handleDelete(link.id, e)}>Delete</button>
-                  </div>
-                )}
+            <div key={link.id} className="glass-card clickable" style={{ animationDelay: `${i * 0.05}s`, cursor: 'pointer' }}
+              onClick={() => window.open(link.url, '_blank', 'noopener,noreferrer')}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.5rem' }}>
+                <span className={`badge ${link.category === 'Tournament' ? 'badge-accent' : link.category === 'Social' ? 'badge-purple' : 'badge-success'}`}>{link.category}</span>
+                <span className="badge" style={{ background: `${getStatusColor(link.status)}20`, color: getStatusColor(link.status) }}>{link.status}</span>
               </div>
-            </a>
+              <h3 style={{ marginBottom: '0.35rem', color: 'var(--color-text)' }}>{link.title}</h3>
+              <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>{formatDate(link.date)}</div>
+              {isAdmin && (
+                <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1rem' }}>
+                  <button type="button" className="btn btn-sm" onClick={(e) => handleEdit(link, e)}>Edit</button>
+                  <button type="button" className="btn btn-sm btn-danger" onClick={(e) => handleDelete(link.id, e)}>Delete</button>
+                </div>
+              )}
+            </div>
           ))}
         </div>
       )}
